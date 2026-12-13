@@ -1,14 +1,15 @@
 import { useMemo, useState } from "react";
 import { answer, seeded, start, type Event } from "./engine";
-import { en, type Strings } from "./strings";
+import { strings, type Lang, type Strings } from "./strings";
 
-export default function App({ seed = Date.now() }: { seed?: number }) {
+export default function App({ seed = Date.now(), initialLang = "en" }: { seed?: number; initialLang?: Lang }) {
   const rng = useMemo(() => seeded(seed), [seed]);
   const [state, setState] = useState(() => start(rng));
   const [feedback, setFeedback] = useState("");
   const [log, setLog] = useState<string[]>([]);
   const [wrongPicks, setWrongPicks] = useState<number[]>([]);
-  const t: Strings = en;
+  const [lang, setLang] = useState<Lang>(initialLang);
+  const t: Strings = strings[lang];
   const q = state.current;
 
   function pick(choice: number) {
@@ -20,9 +21,13 @@ export default function App({ seed = Date.now() }: { seed?: number }) {
   }
 
   return (
-    <main className="app">
+    <main className="app" lang={lang} dir={lang === "ur" ? "rtl" : "ltr"}>
       <header>
         <h1>{t.title}</h1>
+        <div className="lang" role="group" aria-label="Language">
+          <button aria-pressed={lang === "en"} onClick={() => setLang("en")}>English</button>
+          <button aria-pressed={lang === "ur"} onClick={() => setLang("ur")}>اردو</button>
+        </div>
       </header>
       <section className="card">
         <div className="row">
